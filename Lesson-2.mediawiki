@@ -38,8 +38,7 @@ This instruction copies the value from a memory cell to a register. There are se
 We will see at least one more load mode later.
 
 === STR - Store Register ===
-This is the natural inverse of <code>LDR</code>. The only thing is that even though the register is the ''source'' of the data, is is still labeled as rD (as if it is a destination register).
-This instruction copies the value from a memory cell to a register. There are several varieties of LDR, depending on where the address comes from
+This is the natural inverse of <code>LDR</code>. The only thing is that even though the register is the ''source'' of the data, is is still labeled as rD (as if it is a destination register). There is a variety of STR for each type of LDR.
 * <code>STR rD, address</code>
 * <code>STR rd, rA+offset</code>
 * <code>STR rD, rA+rB</code>
