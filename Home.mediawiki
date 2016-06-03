@@ -1,0 +1,3 @@
+Welcome to the virtualcomputer wiki!
+
+[[Lesson 1]] - Registers and instruction set
