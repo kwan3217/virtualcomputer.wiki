@@ -1,0 +1,32 @@
+== Registers ==
+A computer has a very small amount of memory very close to the processor called the ''register set''. Each register in the register set can hold a number of a certain bit size - this bit size is the most fundamental measure of the size of a computer. A modern x86-64 processor is 64 because its registers are each 64 bits wide. Older Intel machines, back from the 80386 to the Pentium, are 32-bit machines. So is the ARM processor in your phone and in the Loginator. Before that, the 8086 was 16 bits, and the MOS 6502 (heart of the old Apple II, Atari 2600, and Commodore 64) was 8-bit. Just because it is narrow doesn't mean it's old -- the Arduino is based on an 8-bit machine. There are even 4-bit machines -- the venerable Intel 4004 was the first microprocessor ever mass-produced, and it was 4 bits.
+
+The number of registers isn't one of the marketing statistics, but it is also important. Generally more registers are better, and there is no relation between the number of registers and each register's size. The x86-64 has 16x 64-bit registers, the old x86 had 4x 32-bit registers, ARM has 16x 32-bit registers, and an ATmega32 in an Arduino has 32x 8-bit registers. ARM machines with 16 registers label the registers as r0 through r15. This seems to be a pretty common convention, but the registers on an x86 are AX, BX, CX, and DX.
+
+To start with, let's imagine a machine with 32-bit registers. Our imaginary machine will have a whopping 256 registers, labeled r0 through r255 (or rx00 through rxFF if it is convenient to use hexadecimal to label).
+
+== Instruction Set ==
+The machine also has an ''instruction set'', the set of operations that the machine can perform. These are super-simple things, like "copy the value in r12 to r9", "Add the value of r3 and r4 and write the result in r5", "Do a bitwise AND of r7 and r8 and write the results in r2", "If the value of r4 is zero, skip to this other place in the program", etc. When I said that the registers are "close" to the processor, I mean that the instructions act directly on the registers. Notice that we haven't even talked about main memory yet. We don't need to yet.
+
+Let's go ahead and specify a limited instruction set. We will extend it later, so we will design things to be easy to extend.
+
+The human-readable form has a mnemonic describing what operation the instruction does, followed by a few registers or addresses. So for example, it is customary to call the instruction which copies data from one register to another, MOV (short for move). It is called move, even though "copy" would be more accurate. After the mnemonic, we have the operands. For MOV, there are two operands, the destination register followed by the source register. So, to copy the value from r12 to r9, we do this:
+
+ MOV  r9, r12
+
+Note that the destination is first. This is weird, but customary. The way I have seen it explained is that we think of it as r9=r12. There is a reason for this convention -- this way, the register being modified is always in the same column in an assembly listing, so you can just scan up and down a listing to see where a register changed. 
+
+So, let's define the following instructions:
+
+*<code>MOV rD, imm</code> - copy a particular immediate value into rD
+*:Example: <code>MOV r4, 17 # r4 has value 17 after this instruction</code>
+*<code>MOV rD, rA</code> - copy data from register A to register D
+*<code>ADD rD, rA, rB</code> - Add together rA and rB and write the result in rD. Think of it as rD=rA+rB
+*<code>AND rD, rA, rB</code> - bitwise AND rA and rB and write the result in rD. For each bit in rD, get the corresponding bits in rA and rB, and set the bit in rD to the logical AND of those two bits.
+*<code>SZ rD</code> - if register D is zero, skip the next instruction
+*<code>JMP label</code> - jump to a different part of the program. Labels are identified by a line with no instruction, just a single word with a colon after it. The following are all valid labels:
+ L1:
+ top_of_loop:
+ jumpTarget:
+
+These instructions aren't in machine language -- we haven't even designed the machine language yet. The instructions are in assembly language. We can still design algorithms in assembly language. With just these instructions, we can already do a lot.
