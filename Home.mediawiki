@@ -1,4 +1,4 @@
-Welcome to the virtualcomputer wiki!
+This Virtual Computer is a wiki and set of programs designed to teach assembly language and machine language by understanding things from the point of view of the processor.
 
 *[[Lesson 1]] - Registers and instruction set
 *[[Lesson 2]] - Memory
