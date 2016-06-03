@@ -33,3 +33,24 @@ This instruction copies the value from a memory cell to a register. There are se
 *: This mode just has the address right in the instruction
 * <code>LDR rd, rA+offset</code>
 *: This mode uses one of the registers as the base address, and adds a constant offset to it. This is convenient for accessing fields of structures - a particular field is always a certain offset from the beginning of the structure, so point the register at the beginning of the structure and do it this way to get the field. If you don't have an offset, set it to zero and write it as <code>LDR, rA</code>
+* <code>LDR rD, rA+rB</code>
+*: This mode is convenient for accessing arrays. Point rA at the base of the array, and put the array index in rB.
+We will see at least one more load mode later.
+
+=== STR - Store Register ===
+This is the natural inverse of <code>LDR</code>. The only thing is that even though the register is the ''source'' of the data, is is still labeled as rD (as if it is a destination register).
+This instruction copies the value from a memory cell to a register. There are several varieties of LDR, depending on where the address comes from
+* <code>STR rD, address</code>
+* <code>STR rd, rA+offset</code>
+* <code>STR rD, rA+rB</code>
+
+Now that we have access to memory, we can solve larger problems.
+
+== Problem 1 ==
+The [https://en.wikipedia.org/wiki/Sieve_of_Eratosthenes Prime Number Sieve] is used to find all the prime numbers in a certain range, from 2 to N. Given this list of numbers, start with the lowest unmarked number. This number is a prime number. Now, starting at the next multiple of the highest prime you have marked (2 to start with) mark every multiple of that number as being composite. Then go back to the beginning and look for the lowest unmarked number higher than the highest prime number. This number is also prime, so mark off all of its multiples.
+
+=== Part A ===
+Write a program in your favorite high-level language which implements the prime number sieve.
+
+=== Part B ===
+Write a program that uses the instructions in lesson 1 and 2 to implement the prime number sieve. It will take as arguments the pointer to the beginning of a block of memory in r1 and the size of the block in r2. So, if I wanted to find all the prime numbers between 0 and 999, I would set aside a block of memory 1000 words long, point r1 at the beginning of that block, and set r2 to 1000. When the program is finished, each word which is a prime number above the base should be marked 1, and each word which is composite should be marked 0. Since 0 and 1 are neither prime nor composite, the lowest two cells can be marked any way that is convenient.
