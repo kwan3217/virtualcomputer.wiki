@@ -1,1 +1,49 @@
-Up until now, the instruction stream hasn't really been a "part" of the computer. We may have written programs, even executed them, but you couldn't point to a place in the (simulated) registers or (simulated) memory where the 
+== Instruction Encoding ==
+
+Up until now, the instruction stream hasn't really been a "part" of the computer. We may have written programs, even executed them, but you couldn't point to a place in the (simulated) registers or (simulated) memory where the program actually exists. You can't even represent an instruction as a word yet, as we haven't described the encoding scheme.
+
+Let's fix that.
+
+Our virtual computer has a very regular encoding, as follows. Each instruction is encoded in 32 bits. The instruction is divided on 8-bit boundaries into four fields - opcode (short for ''operation code''), destination D, source A, source B. Sometimes some of these fields will be combined into 16-bit AB or potentially even 24-bit DAB. Opcode is the most significant byte, followed by D, A, B
+
+  3      2 2      1 1                   
+  1      4 3      6 5      8 7      0
+ +--------+--------+--------+--------+
+ | Opcode | Dest D | Src A  | Src B  |
+ +--------+--------+--------+--------+
+
+Then given a word, we can decode it by looking at the upper 8 bits, using those to decide which instruction to do, then interpreting the other fields depending on what the instruction is.
+
+Our instruction set is encoded as shown [[Instruction encoding|here]].
+
+== Program Storage ==
+Once a program is encoded, we then store the encoded words consecutively in memory. The normal program flow is for the machine to start at address 0, then execute each instruction in order, unless a JMP or SZ instruction interrupts the flow.
+
+== Program Counter ==
+In order to keep track of where the current program execution, we have a register called the ''Program Counter'' (PC). On some machines, like the x86, the program counter is a special register, not really accessible to normal instructions. It can only be written to, by using a jump instruction. On others, like the ARM, use one of the normal registers as the program counter. ARM uses the highest numbered register, r15 as the PC. Since it's a normal register, it can be read, written, and operated on just like the other registers. Even so, the programmer has to be careful, as careless writes to the program counter will interfere with the flow of the program.
+
+Guess which method we will use...
+
+On our machine, the program counter is r255 (rxFF). When the machine is reset, the PC is set to 0x0000'0000, right at the bottom of memory. This means that if we install the first instruction we want to execute at address 0, that is the instruction that will be executed first.
+
+== Assembly Language ==
+We have the [[Instruction encoding|encoding system]], so in principle we could encode our instructions one by one by hand and loaded somehow manually into the machine. In fact, the old [https://www.youtube.com/watch?v=EV1ki6LiEmg Altair 8800] had to have its original code entered with switches. But who has time for that? It didn't take long for someone to write a program which encodes, or ''assembles'' instructions from the human-readable ''assembly language'' to binary ''machine language''. The special property of assembly language is that more or less, each line of assembly language translates into exactly one encoded machine language instruction.
+
+=== Jump targets ===
+One of the things that an assembler does for us that is even more important than assembling instructions is to keep track of addresses. There is no such thing as labels in a machine language program. Instead the JMP instruction has a number to add to PC. The assembler kee
+
+== Problem 1 ==
+Add routines to your virtual computer simulator which assembles instructions. Use these routines to assemble the program for one of the solutions to a previous lesson's problems. One possible way is to write a series of routines, one for each instruction. It would take as arguments the destination register number and source A and B fields, and return a 32-bit word with the encoded instruction. It might look like this in C/C++:
+
+ unsigned int asmMOVimm(int D, int AB) {
+   return //encoded instruction
+ }
+ //one of these routines for each instruction type
+ int main() {
+   mem[0]=asmMOVimm(
+
+== Problem 2 ==
+Adapt the virtual computer simulator to execute encoded instructions.
+
+== Problem 3 (ambitious) ==
+Write an assembler for our virtual machine. It can be in your favorite language on the host (It would be super-ambitious to write an assembler in assembly, but someone had to do that at some point). It will take a text file with one instruction per line, assemble each line, and either write the instructions back to a file, or assemble them directly into simulated memory.
