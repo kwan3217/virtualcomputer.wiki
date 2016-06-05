@@ -14,11 +14,11 @@ Operations needed (Italic ones aren't strictly necessary, can be added later)
 *** ''Push''
 * Move 
 ** Move register-register/Jump to address in register
-** Move register-constant (used in [[Lesson 1]])/Jump to absolute address 
+** Move register-constant (used in [[Lesson 1]])/Jump to absolute address (used in [[Lesson 1]])
 ** ''Swap/Branch''
 * ALU
 ** Arithmetic
-*** Add/Jump to relative address
+*** Add (Used in [[Lesson 1]])/Jump to relative address
 *** ''Subtract''
 *** ''Compare (subtract and set flags)''
 *** ''Multiply''
@@ -26,10 +26,11 @@ Operations needed (Italic ones aren't strictly necessary, can be added later)
 ** Logic
 *** AND (used in [[Lesson 1]])
 *** OR
-*** XOR
+*** ''XOR''
 *** NOT
-** Shift
+** ''Shift''
 * Skip next instruction (conditional on flags)
+** Skip if register is zero (used in [[Lesson 1]])
 
 == Memory Instructions ==
 === 0x00 - Load (immediate) ===
@@ -143,8 +144,42 @@ This exchanges the values of two registers. If one of the registers is PC, then 
  0x0A010200 - SWP rx01, rx02
 
 ==== Example with branch to subroutine ====
- 0x0
- 0x08
+TODO
 
 === 0x0B - reserved ===
 This opcode is reserved for some other MOV-like operation -- perhaps MOV and set flags?
+
+=== 0x0C-0x0F - reserved ===
+It seems like a good idea to leave some padding here.
+
+== Arithmetic, Logic, and Shift ==
+These instructions are executed by the ALU, and are actually used to perform math.
+=== 0x10 - Add Register plus constant ===
+*Destination - destination register
+*A - first summand register
+*B - second summand constant
+
+This adds the first and second operands, setting flags as it goes, and writing the result in the destination register. The second operand is sign-extended from 8 bits to 32 bits, so the operand can be in the range -128 to 127. This allows us to do quite a bit -- I imagine using this to step through arrays with a constant stride.
+
+=== 0x10 - Add Register plus Register ===
+*Destination - destination register
+*A - first summand register
+*B - second summand register
+
+This adds the first and second operands, setting flags as it goes, and w
+
+
+
+*** Add (Used in [[Lesson 1]])/Jump to relative address
+*** ''Subtract''
+*** ''Compare (subtract and set flags)''
+*** ''Multiply''
+*** ''Divide''
+** Logic
+*** AND (used in [[Lesson 1]])
+*** OR
+*** ''XOR''
+*** NOT
+** ''Shift''
+* Skip next instruction (conditional on flags)
+** Skip if register is zero (used in [[Lesson 1]])
