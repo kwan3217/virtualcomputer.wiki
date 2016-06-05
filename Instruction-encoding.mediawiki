@@ -161,25 +161,41 @@ These instructions are executed by the ALU, and are actually used to perform mat
 
 This adds the first and second operands, setting flags as it goes, and writing the result in the destination register. The second operand is sign-extended from 8 bits to 32 bits, so the operand can be in the range -128 to 127. This allows us to do quite a bit -- I imagine using this to step through arrays with a constant stride.
 
+Note that ADD rD, rA, 0 is the same as MOV rD, rA except that MOV doesn't set flags. You can set flags based on a register without changing any registers by doing ADD rD, rD, 0
+
+JMP rA,constant is equivalent to ADD rxFF, rA,constant and is a jump relative to some base address register. the most common base address register is PC itself, so JMP constant is the same as ADD rxFF, rxFF, constant.
+
 === 0x10 - Add Register plus Register ===
 *Destination - destination register
 *A - first summand register
 *B - second summand register
 
-This adds the first and second operands, setting flags as it goes, and w
+This adds the first and second operands, setting flags as it goes, and writing the result in the destination register.
 
+JMP rA,rB is equivalent to ADD rxFF, rA, rB. Most commonly, either rA or rB (rA by convention) would be rxFF.
 
+=== 0x12-0x17 - Reserved for other arithmetic operations ===
+I can imagine subtract, and perhaps a version of all these which doesn't set flags.
 
-*** Add (Used in [[Lesson 1]])/Jump to relative address
-*** ''Subtract''
-*** ''Compare (subtract and set flags)''
-*** ''Multiply''
-*** ''Divide''
-** Logic
-*** AND (used in [[Lesson 1]])
-*** OR
-*** ''XOR''
-*** NOT
-** ''Shift''
-* Skip next instruction (conditional on flags)
-** Skip if register is zero (used in [[Lesson 1]])
+== Logic ==
+=== 0x18 - AND ===
+*Destination - destination register
+*A - first operand register
+*B - second operand register
+
+Computes the bitwise AND of the source registers and writes the result in the destination, setting the zero flag if the result is zero (and clearing it if not), but not touching the other flags.
+
+=== 0x19-0x1F - reserved for other logic ===
+
+== Shift ==
+=== 0x20-0x2F - reserved for shift ===
+There are lots of different kinds of shift, with constant or register shift amounts. Leave lots of space for them.
+
+== Conditional execution ==
+=== 0x30 SZ Skip next instruction if register is zero ===
+* Destination - register to check for zero
+* A - ignored
+* B - ignored
+
+Adds one to PC if the destination register is zero, having the effect of skipping the next instruction.
+=== 0x31-0x3F - reserved for other conditional execution ===
