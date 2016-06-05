@@ -12,18 +12,19 @@ Operations needed (Italic ones aren't strictly necessary, can be added later)
 *** Register+Immediate
 *** Register+Register
 *** ''Push''
-* Move register-register
-** Jump (nothing special)
-** ''Branch''
+* Move 
+** Move register-register/Jump to address in register
+** Move register-constant (used in [[Lesson 1]])/Jump to absolute address 
+** ''Swap/Branch''
 * ALU
 ** Arithmetic
-*** Add
-*** Subtract
-*** Compare (subtract and set flags)
+*** Add/Jump to relative address
+*** ''Subtract''
+*** ''Compare (subtract and set flags)''
 *** ''Multiply''
 *** ''Divide''
 ** Logic
-*** AND
+*** AND (used in [[Lesson 1]])
 *** OR
 *** XOR
 *** NOT
@@ -106,3 +107,44 @@ This copies the 32-bit value in memory addressed by register A plus register B
  0x01121413 - STM rx12, rx14+rx13 ; Copy rx12 to memory at address 0x12+0x25=0x37
 
 === 0x07 - Reserved for PUSH ===
+
+== Move Register to Register ==
+
+=== 0x08 - MOV immediate ===
+*Destination - destination register
+*AB - 16-bit signed constant in twos-complement format.
+
+This sign-extends the 16 bit constant in AB to a 32-bit value and writes it in rD. Note that if rD is rxFF, this is the program counter and implements a jump. This jump can only reach the first 32kiw or last 32kiw in memory. JMP xxxx is a synonym for MOV rxFF, xxxx.
+
+==== Example ====
+ 0x08000300 - MOV rx00, 0x0300 ; Copy value 0x0300 to rx00
+ 0x0801FFFF - MOV rx01, -1     ; Sign-extend 0xFFFF to 0xFFFFFFFF (-1) and store in rx01
+ 0x08FF1234 - JMP 0x1234       ; Jump to 0x1234 by setting the PC. 
+
+=== 0x09 - MOV register ===
+*Destination - destination register
+*A - Source register
+*B - ignored
+
+This copies the 32-bit value from one register to another. Since both registers are the same size, no special sign extension logic is needed. 
+
+==== Example ====
+ 0x09170300 - MOV rx17, rx03   ; Copy value from rx03 to rx00
+ 0x09FF0300 - JMP rx03         ; Jump to whatever address is in rx03
+
+=== 0x0A - SWP register ===
+* Destination - one register
+* A - other register
+* B - ignored
+
+This exchanges the values of two registers. If one of the registers is PC, then this is in effect a branch to subroutine, with the other register holding the jump target before execution and the return target after. B rxXX is synonymous with SWP rxFF, rxXX.
+
+==== Example with normal registers ====
+ 0x0A010200 - SWP rx01, rx02
+
+==== Example with branch to subroutine ====
+ 0x0
+ 0x08
+
+=== 0x0B - reserved ===
+This opcode is reserved for some other MOV-like operation -- perhaps MOV and set flags?
