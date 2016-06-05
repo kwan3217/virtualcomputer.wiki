@@ -39,8 +39,12 @@ Write a program which doubles the number in r1 and writes the result in r2
 == Problem 2 ==
 Write a program which determines if a bit in a number is set (bit has value 1) or cleared (bit has value 0). For instance, is bit 3 set in the number 17? The number 17 in binary is 0b10001, so bit 3 is cleared. But, bit 3 is set is in number 9, binary 0b01001. It is acceptable to precalculate (on paper, for instance) a number which has the bit we care about set. This is called the bit mask. For instance if we are testing bit 3, then the bit mask is the value 8 (0b1000). The number we are checking is in r1, and the bit mask is in r2. Your code should set r3 to 0 if the bit is cleared, and any nonzero value if it is set.
 
+[https://github.com/kwan3217/virtualcomputer/blob/master/Lesson1/Problem2.asm Solution]
+
 == Problem 3 == 
 Write a program which converts a bit number to a bit mask. The bit number is in r1, leave the bit mask in r2. Hint: To shift all bits in a number to the left 1 place, just multiply it by two
+
+[https://github.com/kwan3217/virtualcomputer/blob/master/Lesson1/Problem3.asm Solution]
 
 == Problem 4 ==
 Write a program which multiplies two positive numbers. One factor is in r1, the other is in r2, and leave the result in r3. It doesn't matter if r1 and r2 retain the factors, IE you can use r1 and r2 as scratch space, clobbering the original value there. The dumb way is to set up a loop, and just add a number to itself a certain number of times. But, there is a more clever way. Think about how you learned to multiply in third grade: Multiply each digit in the top by one digit in the bottom, and shift the answer over the same number of digits.
@@ -56,6 +60,8 @@ Write a program which multiplies two positive numbers. One factor is in r1, the 
 You can do the same thing in binary, with one fact that makes things easier: If the digit you are multiplying by is 1, then you are just adding the top number to the product. If it is zero, then you just don't add the number.
 
 What is wrong with the "dumb" way? Hint: what happens if the second factor is in the billions?
+[https://github.com/kwan3217/virtualcomputer/blob/master/Lesson1/Problem4a.asm Solution "dumb" way]
+[https://github.com/kwan3217/virtualcomputer/blob/master/Lesson1/Problem4b.asm Solution "clever" way]
 
 == Problem 5 ==
 Find and correct any mistakes in my solutions. How can we test these solutions? Did I consider all the corner cases?
