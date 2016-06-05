@@ -30,4 +30,79 @@ Operations needed (Italic ones aren't strictly necessary, can be added later)
 ** Shift
 * Skip next instruction (conditional on flags)
 
-== 0x00
+== Memory Instructions ==
+=== 0x00 - Load (immediate) ===
+*Destination - destination register number
+*AB - pointer to memory
+
+This copies the 32-bit value in memory addressed by AB into the destination register. This can only address the first 64kiw of memory.
+
+==== Example ====
+ 0x00120300 - LDR rx12, 0x0300 ; Copy memory at address 0x0300 to register rx12
+
+=== 0x01 - Load (register+immediate) ===
+*Destination - destination register
+*A - base register
+*B - signed immediate offset
+
+This copies the 32-bit value in memory addressed by register A plus signed byte in field B
+
+==== Example ====
+*Memory address 0x0300 contains the value 0x12
+ 0x00140300 - LDR rx14, 0x0300 ; Copy memory at address 0x0300 to rx14
+ 0x01121413 - LDR rx12, rx14, 0x13 ; Copy memory at address 0x12+0x13=0x25 to rx12
+
+=== 0x02 - Load memory (register+register) ===
+*Destination - destination register
+*A - base register
+*B - offset register
+
+This copies the 32-bit value in memory addressed by register A plus register B
+
+==== Example ====
+*Memory address 0x0300 contains the value 0x12
+*Memory address 0x0301 contains the value 0x25
+ 0x00140300 - LDM rx14, 0x0300 ; Copy memory at address 0x0300 to rx14
+ 0x00140300 - LDM rx13, 0x0301 ; Copy memory at address 0x0301 to rx13
+ 0x01121413 - LDM rx12, rx14+rx13 ; Copy memory at address 0x12+0x25=0x37 to rx12
+
+=== 0x03 - Reserved for POP ===
+
+Even though I said that the bits in an opcode mean anything, I feel like reserving this so we have a clean block of 4. If this pattern is continued, it will be something like 6 bits for the operation and 2 bits for some variant of the operation
+
+=== 0x04 - Store Register (immediate) ===
+*Destination - actually used as source register number 
+*AB - pointer to memory
+
+This copies the source register to the memory addressed by AB. This can only address the first 64kiw of memory.
+
+==== Example ====
+ 0x04120300 - STM rx12, 0x0300 ; Copy data in rx12 to memory address 0x0300
+
+=== 0x05 - Store (register+immediate) ===
+*Destination - source register
+*A - base register
+*B - signed immediate offset
+
+This copies the source register to memory addressed by register A plus signed byte in field B
+
+==== Example ====
+*Memory address 0x0300 contains the value 0x1234
+ 0x00140300 - LDR rx14, 0x0300 ; Copy memory at address 0x0300 to rx14
+ 0x01121413 - STR rx12, rx14+0x13 ; Copy data in rx12 to memory at address 0x1234+0x13=0x1247
+
+=== 0x06 - Store memory (register+register) ===
+*Destination - source register
+*A - base register
+*B - offset register
+
+This copies the 32-bit value in memory addressed by register A plus register B
+
+==== Example ====
+*Memory address 0x0300 contains the value 0x12
+*Memory address 0x0301 contains the value 0x25
+ 0x00140300 - LDM rx14, 0x0300 ; Copy memory at address 0x0300 to rx14
+ 0x00140300 - LDM rx13, 0x0301 ; Copy memory at address 0x0301 to rx13
+ 0x01121413 - STM rx12, rx14+rx13 ; Copy rx12 to memory at address 0x12+0x25=0x37
+
+=== 0x07 - Reserved for PUSH ===
