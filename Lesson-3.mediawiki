@@ -1,0 +1,1 @@
+Up until now, the instruction stream hasn't really been a "part" of the computer. We may have written programs, even executed them, but you couldn't point to a place in the (simulated) registers or (simulated) memory where the 
