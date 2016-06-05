@@ -26,24 +26,41 @@ Guess which method we will use...
 
 On our machine, the program counter is r255 (rxFF). When the machine is reset, the PC is set to 0x0000'0000, right at the bottom of memory. This means that if we install the first instruction we want to execute at address 0, that is the instruction that will be executed first.
 
+== Instruction Cycle ==
+This is the heart of everything, this is what a computer does. A computer operates in ''cycles''. Each cycle, the machine does the following:
+
+# Read one instruction from memory from the address pointed at by the PC
+# Increment the PC
+# Decode the instruction by looking at the opcode bits and source and destination fields
+# Execute the instruction. This will almost always update a register, and may update memory. If it updates the program counter, this will affect which instruction is executed next time.
+
+And that's it. A computer is stupid, but fast. All the "intelligence" is in the table of instructions, the ''program'' it executes.
+
 == Assembly Language ==
 We have the [[Instruction encoding|encoding system]], so in principle we could encode our instructions one by one by hand and loaded somehow manually into the machine. In fact, the old [https://www.youtube.com/watch?v=EV1ki6LiEmg Altair 8800] had to have its original code entered with switches. But who has time for that? It didn't take long for someone to write a program which encodes, or ''assembles'' instructions from the human-readable ''assembly language'' to binary ''machine language''. The special property of assembly language is that more or less, each line of assembly language translates into exactly one encoded machine language instruction.
 
 === Jump targets ===
-One of the things that an assembler does for us that is even more important than assembling instructions is to keep track of addresses. There is no such thing as labels in a machine language program. Instead the JMP instruction has a number to add to PC. The assembler kee
+One of the things that an assembler does for us that is even more important than assembling instructions is to keep track of addresses. There is no such thing as labels in a machine language program. Instead the JMP instruction has a number to add to PC. The assembler keeps track of all the labels, figures out the addresses, and assembles instructions which use the raw addresses rather than labels.
 
 == Problem 1 ==
+Is there ever a good reason to use PC as an address? What about a base register for a register+offset address? Hint: PC changes constantly, but for any particular instruction, we know what PC is -- it is the address of the instruction that is executing. Actually by the time the instruction executes, PC has already been incremented and points one word past the address of the current instruction. 
+
+== Problem 2 ==
 Add routines to your virtual computer simulator which assembles instructions. Use these routines to assemble the program for one of the solutions to a previous lesson's problems. One possible way is to write a series of routines, one for each instruction. It would take as arguments the destination register number and source A and B fields, and return a 32-bit word with the encoded instruction. It might look like this in C/C++:
 
- unsigned int asmMOVimm(int D, int AB) {
+ unsigned int asmADDreg(int D, int A, int B) {
    return //encoded instruction
  }
  //one of these routines for each instruction type
  int main() {
-   mem[0]=asmMOVimm(
+   //assemble solution to problem 1
+   mem[0]=asmADDreg(1,1,1);
+ }
 
-== Problem 2 ==
-Adapt the virtual computer simulator to execute encoded instructions.
+For extra credit, figure out a system to implement labels. Without such a system, you will have to figure out the address of each label manually.
 
-== Problem 3 (ambitious) ==
+== Problem 3 ==
+Adapt the virtual computer simulator to execute encoded instructions. The new code will implement the instruction cycle described above. I imagine it structured like this: First, a number of routines, each one of which executes a single instruction. Next, a decode routine which is handed an instruction word, and uses a big case statement to decide which instruction routine to execute. Finally, a sequencing routine which reads memory, updates PC, then calls the decode routine which itself calls the correct execute routine. Use this and the answer to the problem above to simulate execution of your answers to problems in lesson 1 and 2.
+
+== Problem 4 (ambitious) ==
 Write an assembler for our virtual machine. It can be in your favorite language on the host (It would be super-ambitious to write an assembler in assembly, but someone had to do that at some point). It will take a text file with one instruction per line, assemble each line, and either write the instructions back to a file, or assemble them directly into simulated memory.
