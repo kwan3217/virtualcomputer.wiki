@@ -49,3 +49,29 @@ Reads and writes to gaps in the memory map may fail silently -- writes would jus
 
 As now seems usual, Intel does things a bit differently. It has memory-mapped I/O in a sense, but the I/O address space is completely different from the memory space. In this model, the cells of I/O are called ''ports''. An Intel processor has 64ki ports because the I/O port space uses 16-bit addresses. Rather than use the normal memory access instructions, there are special instructions IN and OUT which use the I/O space. There is an I/O port at address 0x0000, but this is in no way related to memory at address 0x00000000. It doesn't have a single unified address space, but two -- one much larger than the other.
 
+== Exercises ==
+=== Problem 1 ===
+Implement a limited memory in the virtual computer. The address space has 4Giw, but it is hard to emulate that much memory unless your host machine really has it, and as we have seen, microcontrollers don't have a full space anyway. Make the first 32kiw of (0x0000-0x7FFF) memory read-only as far as the program is concerned (you can still assemble code into read-only memory, but STR won't work on that block) and make the next 16kiw of memory (0x8000-0xBFFF) RAM, with full read-write. Make STR ignore any attempts to write to ROM or a memory hole, and make LDR return 0 when reading a memory hole. How will this affect any of the programs we have already written?
+
+=== Problem 2 ===
+Up to this point, the virtual computer has no I/O. Implement a memory-mapped serial-port emulator. Each time the program writes to a particular memory address, use the ASCII character mapping to convert that written number to a character, and print that character. For instance, if the program writes 0x41 (Decimal 65) to that address, your emulator should print the letter 'A'. (Hint: ASCII conversion is trivially easy in most modern languages -- C/C++ doesn't even distinguish between 0x41 and 'A'.) Each time the program reads another address, the emulator will stop and wait for the user to press a key. That character will be converted using the inverse ASCII conversion (again, trivially easy) and that number will be the value read from that address.
+
+=== Problem 3 ===
+Write a routine which when given the address of a string, prints that string one character at a time to the serial port.
+
+=== Problem 4 ===
+Write a routine which when executed, converts the number in r1 into decimal ASCII and prints it on the serial port. Take advantage of the fact that all the digits are continuous in ASCII code -- Digit '0' is ASCII 48 (0x30), digit 1 is ASCII 49 (0x31) etc. You may want to add a divide instruction, as divide is a pretty hard program to implement in software (doable, but much harder than multiply). You will need it because you will need to divide by 10.
+
+=== Problem 5 ===
+Same as problem 4, but in hexadecimal. Now instead of dividing by 10, you need to divide by 16. Is this easier or harder? Note that in ASCII, digits '0'-'9' are contiguous, and letters 'A'-'F' are contiguous, but '9' and 'A' are not. Does this add a complication?
+
+=== Problem 6 ===
+Create a memory dump routine in assembly. It will take a start address in r1, an end address in r2, then print each byte in that address. A common way to see it is something like this:
+
+ 0x00000000 00000000 12345678 FEDCBA98 1A2B3C4D  .....4Vx.....+<M
+ 0x00000004 4B77616E 20537973 74656D73 21212121  Kwan Systems!!!!
+
+The first column is the first address in the row, the next columns are the hexadecimal forms of the next 4 words, and the last column is those same words treated as 16 ASCII bytes and printed out.
+
+=== Problem 7 ===
+Write a hexadecimal input routine, and write code which asks for the start address and end address and calls your routine from problem 6.
