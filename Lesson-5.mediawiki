@@ -25,7 +25,7 @@ Anyway, my point for this whole exercise is that our machine is already Turing c
 == Conditional execution ==
 So far, the only conditional instruction we have is SZ, which skips the next instruction if the given register is zero. Real machines have different conditional instructions -- in fact, no real machine I know of has an instruction which does SZ in one step like this. Instead, things are usually done in two steps.
 
-== Flags register ==
+=== Flags register ===
 In the first step, some result is calculated. Imagine if you wanted to check if one number was bigger, smaller, or equal to another. One way to do it is to subtract the two, and see if the result is bigger, smaller, or equal to zero. The math circuit is designed to produce a couple of extra bits of information, called ''flags'', every time it performs a calculation:
 
 * Zero flag (Z) - this bit is set if the result is zero, or cleared otherwise. So, if the answer is zero, this flag is one, but if the answer is one, this flag is zero.
