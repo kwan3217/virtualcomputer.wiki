@@ -68,12 +68,12 @@ Write a routine which when executed, converts the number in r1 into decimal ASCI
 Same as problem 4, but in hexadecimal. Now instead of dividing by 10, you need to divide by 16. Is this easier or harder? Note that in ASCII, digits '0'-'9' are contiguous, and letters 'A'-'F' are contiguous, but '9' and 'A' are not. Does this add a complication?
 
 === Problem 6 ===
-Create a memory dump routine in assembly. It will take a start address in r1, an end address in r2, then print each byte in that address. A common way to see it is something like this:
+Create a memory dump routine in assembly. It will take a start address in r1, an end address in r2, then print each word in that address range. A common way to see it is something like this:
 
  0x00000000 00000000 12345678 FEDCBA98 1A2B3C4D  .....4Vx.....+<M
  0x00000004 4B77616E 20537973 74656D73 21212121  Kwan Systems!!!!
 
-The first column is the first address in the row, the next columns are the hexadecimal forms of the next 4 words, and the last column is those same words treated as 16 ASCII bytes and printed out.
+In this case, we have r1=0, r2=8. The first column is the first address in the row, the next columns are the hexadecimal forms of the next 4 words, and the last column is those same words treated as 16 ASCII bytes and printed out, only if it is a "printable" character (ASCII 32-126), otherwise print a period (.).
 
 === Problem 7 ===
 Write a hexadecimal input routine, and write code which asks for the start address and end address and calls your routine from problem 6.
