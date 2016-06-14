@@ -20,11 +20,29 @@ One point of argument - A Turing machine has an ''unlimited'' amount of memory. 
 * It is cleaner mathematics to talk about a machine without artificial limits
 * Any program on a real computer can detect when it is about to run out of memory or hard disk and ask for more. The program can pause until the disk is changed, then continue on its way. If it needs something on the old disk, it can ask for it back.
 
-Anyway, my point for this whole exercise is that our machine is already Turing complete, already capable of executing ''any'' program, and any further features are mere conveniences. In fact, our machine could be pared back some and still be Turing complete.
+Anyway, my point for this whole exercise is that our machine is already Turing complete, already capable of executing ''any'' program, and any further features are mere conveniences. In fact, our machine could be pared back some and still be Turing complete. However, most machines have many such conveniences, because we are in reality-land, where efficiency and speed count, not mathematics-land, where we only care whether something is possible, not how hard it is.
+
+== Conditional execution ==
+So far, the only conditional instruction we have is SZ, which skips the next instruction if the given register is zero. Real machines have different conditional instructions -- in fact, no real machine I know of has an instruction which does SZ in one step like this. Instead, things are usually done in two steps.
 
 == Flags register ==
+In the first step, some result is calculated. Imagine if you wanted to check if one number was bigger, smaller, or equal to another. One way to do it is to subtract the two, and see if the result is bigger, smaller, or equal to zero. The math circuit is designed to produce a couple of extra bits of information, called ''flags'', every time it performs a calculation:
 
+* Zero flag (Z) - this bit is set if the result is zero, or cleared otherwise. So, if the answer is zero, this flag is one, but if the answer is one, this flag is zero.
+* Sign flag (N for negative) - This bit is set if the result is negative, or cleared if the result is zero or positive. For a two's complement machine (most modern machines are) this flag is just a copy of the value of the highest bit in the answer.
+* Carry flag (C) - This bit is set if a carry was generated in the highest bit of the operation, say you were adding two numbers and the highest bits of both numbers were set. 
+* Overflow flag (V) - This one has the most complicated rules, but it comes down to signed arithmetic. If you are adding together two signed numbers, and both are positive, then you expect a positive result. If you get a negative result, this is because the numbers were too big. In two's complement arithmetic, the highest bit is used as a sign bit, but the whole point of two's complement arithmetic is that the adding circuit doesn't have to know or care if it is using a signed or unsigned number, so there is no fence between the sign bit and the rest of the number. If the next-highest bit generates a carry, it will flow into the sign bit slot and change the sign. So, the overflow flag is set if the sign of the result isn't what would be expected from the sign of the numbers being operated on.
 
+This time, we are going to break from both the ARM and Intel convention. On both of these machines, the flags are stored in a special un-numbered register. Becuase it is un-numbered, you can't get to it with normal MOV instructions and need a special instruction. On ARM, the flags are stored in the Current Program State Register (CPSR) along with a few other flags we will worry about at another time. On Intel, the flags register is just called FLAGS. On our virtual machine, the flags register will be numbered rxFE, the one just below PC. This way we can use it just like any other register, load it, store it, read it, write it, etc, with our normal instructions.
+
+=== Conditional Execution ===
+In the second step, an instruction is either executed or not executed depending on the flags. 
+
+On ARM, every single instruction has a field which says under what condition we should execute. So, you can have an instruction that says 'add r1 and r2, but only if the previous result was greater than zero'.
+
+On Intel, there are special jump instructions which only execute if the appropriate flags are set. So you can have an instruction that says 'If the last result overflowed, skip to this point, otherwise continue to the next step'. These are generally referred to as ''branch'' instructions, because this represents a branch in a decision tree, where the program could go either way.
+
+We don't have a field in our instruction set for conditional execution, and we don't have specific jump instruction, just a MOV or ADD involving PC. So, I'm not sure how we are going to do this yet. ARM-style seems more elegant. We might steal some of the upper bits of the opcode for conditional execution ARM-style, but if we did it fully ARM-style, we would need 4 bits, and we are already using 6 bits for the rest of the opcode. We would either need to re-encode the instruction set to use less space, or be satisfied with only using 2 bits for conditional execution. If we did it that way, then the upper 2 bits would represent the condition, and 0b00 in those bits would represent 'Do this instruction no matter what the condition flags are'. That would match the meaning we currently have, and would allow opcodes up to 0x3F - 64 opcodes.
 == Exercises ==
 
 === Problem 1 (research) ===
