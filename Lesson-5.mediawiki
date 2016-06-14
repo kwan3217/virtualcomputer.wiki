@@ -25,3 +25,13 @@ Anyway, my point for this whole exercise is that our machine is already Turing c
 == Flags register ==
 
 
+== Exercises ==
+
+=== Problem 1 (research) ===
+Prove that your favorite language is Turing complete by writing a Turing machine emulator. You will have to look up in more detail what a Turing machine can do. Make sure your program can handle at least six bits of state, and can write at least 4 bits in each cell of the tape. You will see this referred to as a 64-state, 16-symbol machine. I have seen a Universal Turing Machine program which can emulate any other machine, implemented in a 40-state, 10-symbol machine. If your program can emulate that, then that machine can emulate any other machine, and you are done.
+
+=== Problem 2 (ambitious) ===
+Prove that our virtual machine is Turing complete by writing a Turing machine emulator in assembly language. What features of the machine do you need to use, and what can you avoid? For this problem, keep the tape in memory and don't worry about what happens when you reach the end of memory.
+
+==== Problem 2b ====
+Develop a memory-mapped I/O device which emulates an unlimited tape. Some of its registers might be write-only, which control tape motion. One should probably be read-write, representing the current cell of the tape. You are ''not allowed'' to have a register representing the tape position. Obviously the emulator will need to know where the tape is, but the Turing Machine does not.
