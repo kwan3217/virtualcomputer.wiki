@@ -5,6 +5,7 @@ This Virtual Computer is a wiki and set of programs designed to teach assembly l
 *[[Lesson 3]] - Instruction encoding
 *[[Lesson 4]] - RAM, ROM, and I/O
 *[[Lesson 5]] - Extensions and Conveniences
+*[[Lesson 6]] - Exceptions and Interrupts
 
 Appendices
 
