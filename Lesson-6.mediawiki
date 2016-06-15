@@ -1,0 +1,55 @@
+So far we have seen two ways for PC to change:
+
+* Normal program flow -- the PC is incremented in the course of executing each instruction, between the time that the memory is read to fetch the instruction and the time that it is executed.
+* Jump/Branch -- since the PC is also a normal numbered register, it can be changed programatically with such instructions as MOV and ADD to implement unconditional jumps or conditional branches.
+
+We will now introduce a third method: the ''exception''. This is quite simply when something exceptional happens which cannot be handled by normal program flow. For example, we have 256 opcodes, but not all of them are defined. What happens when an instruction which has not been defined, gets executed? 
+
+What happens if you have a divide instruction, and you tell the machine to divide by zero? The conventional binary division algorithm will cycle literally forever without termination unless there is a special check beforehand. What do you do if a zero is found?
+
+What happens if you read a memory address which has no memory attached? What happens if you try to write to read-only memory? Before, we decided to just ignore invalid addresses, but how then could the program find out if an address was invalid or not?
+
+Another exception, but one of a fundamentally different kind, is what happens when the reset pin is asserted? In our case, the cycle clock is stopped and all the registers are forced to 0, until the reset pin is deasserted. After that, the cycle continues as normal, but since PC is a normal register, it got forced to 0 also, so program execution jumps to address 0. We can use this to our advantage...
+
+We will have an ''exception table'' starting at address 0. The instruction at address 0 handles the reset exception, the one at address 1 handles the undefined instruction exception, the one at address 2 handles the divide-by-zero exception, and so on. When an undefined instruction happens:
+
+* The current PC is saved someplace (more on this later)
+* The processor jumps to address 1 and starts executing the ''exception handler''
+
+Similarly for other exceptions. We say that this undefined exception is exception 1. Exception 0 is reset, exception 2 is divide by 0, etc. When the exception finishes, the PC is restored and the program continues on its way. 
+
+Since the table has entries only one word long, we have to use that word carefully. We can fit an unconditional jump into one instruction, and jump to the remainder of our exception handler.
+
+Our existing programs that weren't designed with exceptions in mind still execute normally, as long as no other exceptions (besides reset) occur. The program in effect is just the reset exception handler. Now if any other exceptions ''did'' occur, then they would jump somewhere into the middle of our code.
+
+So, on machines with this kind of exception table (would you believe ARM acts like this?) you usually have a table of exception jump instructions at the bottom of memory, and the reset exception jumps to your code. The others jump to the correct handler. On an ARM, the most common thing to do is to have a list of that basically act like 
+
+ LDR PC,PC+8 
+
+IE they load the PC from memory 8 instructions away. That memory in turn has the actual list of jump targets, so the whole table looks like this:
+
+ reset:
+  LDR PC,PC+8
+ undefined:
+  LDR PC,PC+8
+ divide0:
+  LDR PC,PC+8
+ badmem:
+  LDR PC,PC+8
+ exception4:
+  LDR PC,PC+8
+ exception5:
+  LDR PC,PC+8
+ exception6:
+  LDR PC,PC+8
+ exception7:
+  LDR PC,PC+8
+ .DB 0x00000010 # This is 8 words from the reset instruction. Actual reset code is at 0x00000010 (the word after these tables)
+ .DB 0x12121212 # This is 8 words from the undefined instruction, and points to code at 0x12121212
+ .DB 0x23232323 # This is 8 words from the divide-by-zero instruction
+ .DB 0x00001234 # This is 8 words from the bad memory instruction. 
+ .DB 0x00005678 # This is 8 words from the exception 4 instruction. 
+ .DB 0x00009ABC # This is 8 words from the exception 5 instruction. 
+ .DB 0x0000DEF0 # This is 8 words from the exception 6 instruction. 
+ .DB 0x000FFFFF # This is 8 words from the exception 7 instruction. 
+
