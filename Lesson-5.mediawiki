@@ -35,6 +35,13 @@ In the first step, some result is calculated. Imagine if you wanted to check if 
 
 This time, we are going to break from both the ARM and Intel convention. On both of these machines, the flags are stored in a special un-numbered register. Becuase it is un-numbered, you can't get to it with normal MOV instructions and need a special instruction. On ARM, the flags are stored in the Current Program State Register (CPSR) along with a few other flags we will worry about at another time. On Intel, the flags register is just called FLAGS. On our virtual machine, the flags register will be numbered rxFE, the one just below PC. This way we can use it just like any other register, load it, store it, read it, write it, etc, with our normal instructions.
 
+* Bit 0 is the zero flag, for obvious reasons.
+* Bit 1 is the carry flag, because you carry the 1
+* Bit 2 is the overflow flag. 
+* I am ''sorely'' tempted to make bit 31 the negative flag, but we should probably make it contiguous with the rest of the flags, and therefore it will be bit 3.
+
+Other bits will be used as the occasion arises.
+
 === Conditional Execution ===
 In the second step, an instruction is either executed or not executed depending on the flags. 
 
