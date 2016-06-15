@@ -50,6 +50,31 @@ On ARM, every single instruction has a field which says under what condition we 
 On Intel, there are special jump instructions which only execute if the appropriate flags are set. So you can have an instruction that says 'If the last result overflowed, skip to this point, otherwise continue to the next step'. These are generally referred to as ''branch'' instructions, because this represents a branch in a decision tree, where the program could go either way.
 
 We don't have a field in our instruction set for conditional execution, and we don't have specific jump instruction, just a MOV or ADD involving PC. So, I'm not sure how we are going to do this yet. ARM-style seems more elegant. We might steal some of the upper bits of the opcode for conditional execution ARM-style, but if we did it fully ARM-style, we would need 4 bits, and we are already using 6 bits for the rest of the opcode. We would either need to re-encode the instruction set to use less space, or be satisfied with only using 2 bits for conditional execution. If we did it that way, then the upper 2 bits would represent the condition, and 0b00 in those bits would represent 'Do this instruction no matter what the condition flags are'. That would match the meaning we currently have, and would allow opcodes up to 0x3F - 64 opcodes.
+
+== Subroutines ==
+Higher-level languages love functions and procedures, which call each other back and forth and make up the flow of the whole program. In C/C++, the main() function is called by the operating system (or installed at the bottom of memory, if there is no operating system) and it in turn calls all the other routines in the program. Each routine performs its work, then returns to the calling routine, to the line after the function call so that program flow continues.
+
+In machine language, there is no such thing as a function, just a trackless unorganized wilderness of memory. The programmer may however organize the memory to use something like subroutines. You can jump to the beginning of a routine, and it will run until it finishes.
+
+But then what?
+
+If you had just a normal jump, you could jump back to the original calling program, but what if your routine is called from several places? Suppose you have a trigonometry function like sin() that you wanted to call from several places. How would sin() know where to return to?
+
+On our machine, a subroutine call is implemented by using the SWP instruction. This instruction swaps any two registers. I mean ''any'' two. One of them can be PC if we wanted. So suppose we did something like this:
+
+  ...
+  LDR rxFD, @sin() #Load rxFD with the address of the beginning of the sin() routine
+  SWP rxFF,rxFD    #Swap the contents of rxFF and rxFD. 
+  ...
+ sin():
+  ... #calculate the sine function, storing the result in one of the registers
+  MOV rxFF,rxFD    #Write the contents of rxFD back to rxFF
+
+The magic all happens in the SWP instruction. Remember that in the processor cycle, the first thing is instruction fetch from the memory pointed to by PC. The next thing is increment PC, and finally we execute the instruction. So, where the SWP instruction happens, PC is already pointing at the instruction following the SWP, which is the very place we want to return to. Execution then continues in the subroutine. When the subroutine finishes, it returns by setting the PC back to the saved value.
+
+No real machine acts exactly the way I have described. The ARM has a special BX instruction which acts pretty much like this SWP here, but always uses r14. Intel machines have a special CALL instruction which pushes the current PC onto the stack (see below). Doing things the way I have described, there is exactly nothing special about rxFD. You could use any other register you wanted, ''as long as your subroutine used it also.'' So, we will use rxFD by ''convention'', where ARM uses r14 by convention enforced by hardware.
+
+If your subroutine further calls other subroutines, it will have to either use a different register or save the value of rxFD somehow. We will do the latter, and either stick it in another register or push it on the stack (see below).
 == Exercises ==
 
 === Problem 1 (research) ===
