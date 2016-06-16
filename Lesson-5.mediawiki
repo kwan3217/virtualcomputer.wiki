@@ -75,6 +75,16 @@ The magic all happens in the SWP instruction. Remember that in the processor cyc
 No real machine I know of acts exactly the way I have described. The ARM has a special BX instruction which acts a little like this SWP here, but always uses r14. Since it always uses r14, we don't need to specify it, and we have lots of bits left in the instruction encoding for an immediate offset to be added to PC. Intel machines have a special CALL instruction which pushes the current PC onto the stack (see below). Doing things the way I have described, there is exactly nothing special about rxFD. You could use any other register you wanted, ''as long as your subroutine used it also.'' So, we will use rxFD by ''convention'', where ARM uses r14 by convention enforced by hardware.
 
 If your subroutine further calls other subroutines, it will have to either use a different register or save the value of rxFD somehow. We will do the latter, and either stick it in another register or push it on the stack (see below).
+
+== Stack ==
+Registers are nice, and this machine has a lot of them, but sometimes it's hard to coordinate using them. For instance, imagine a routine that is called recursively, IE calls itself. In C we might have a routine that looks like this:
+
+ int fact(int n) {
+   if(n<=1) return 1;
+   return n*fact(n-1);
+ }
+
+No matter how we arranged the registers, the routine would step on itself. Any time the routine used say r1, it would destroy whatever value was used by other instances of the routine. On more limited machines, with only 4-12 available registers, there is pretty much no way for any routine to get anything done without using up registers which need to be restored 
 == Exercises ==
 
 === Problem 1 (research) ===
