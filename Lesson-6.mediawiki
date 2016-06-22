@@ -3,6 +3,7 @@ So far we have seen two ways for PC to change:
 * Normal program flow -- the PC is incremented in the course of executing each instruction, between the time that the memory is read to fetch the instruction and the time that it is executed.
 * Jump/Branch -- since the PC is also a normal numbered register, it can be changed programatically with such instructions as LDR, MOV and ADD to implement unconditional jumps or conditional branches.
 
+== Exceptions ==
 We will now introduce a third method: the ''exception''. This is quite simply when something exceptional happens which cannot be handled by normal program flow. For example, we have 256 opcodes, but not all of them are defined. What happens when an instruction which has not been defined, gets executed? 
 
 What happens if you have a divide instruction, and you tell the machine to divide by zero? The conventional binary division algorithm will cycle literally forever without termination unless there is a special check beforehand. What do you do if a zero is found?
