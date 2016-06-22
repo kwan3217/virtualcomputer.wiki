@@ -12,12 +12,15 @@ What happens if you read a memory address which has no memory attached? What hap
 
 Another exception, but one of a fundamentally different kind, is what happens when the reset pin is asserted? In our case, the cycle clock is stopped and all the registers are forced to 0, until the reset pin is deasserted. After that, the cycle continues as normal, but since PC is a normal register, it got forced to 0 also, so program execution jumps to address 0. We can use this to our advantage...
 
+=== Exception Table ===
 We will have an ''exception table'' starting at address 0. The instruction at address 0 handles the reset exception, the one at address 1 handles the undefined instruction exception, the one at address 2 handles the divide-by-zero exception, and so on. When an undefined instruction happens:
 
 * The current PC is saved someplace (more on this later)
 * The processor jumps to address 1 and starts executing the ''exception handler''
 
 Similarly for other exceptions. We say that this undefined exception is exception 1. Exception 0 is reset, exception 2 is divide by 0, etc. When the exception finishes, the PC is restored and the program continues on its way. 
+
+As a result, we talk about exception numbers because we can identify each type of exception with the table entry number that is used to handle it.
 
 Since the table has entries only one word long, we have to use that word carefully. We can fit an unconditional jump into one instruction, and jump to the remainder of our exception handler.
 
@@ -46,11 +49,37 @@ IE they load the PC from memory 8 instructions away. That memory in turn has the
  exception7:
   LDR PC,PC+8
  .DB 0x00000010 # This is 8 words from the reset instruction. Actual reset code is at 0x00000010 (the word after these tables)
- .DB 0x12121212 # This is 8 words from the undefined instruction, and points to code at 0x12121212
- .DB 0x23232323 # This is 8 words from the divide-by-zero instruction
+ .DB 0x00001212 # This is 8 words from the undefined instruction, and points to code at 0x1212
+ .DB 0x00002323 # This is 8 words from the divide-by-zero instruction
  .DB 0x00001234 # This is 8 words from the bad memory instruction. 
  .DB 0x00005678 # This is 8 words from the exception 4 instruction. 
  .DB 0x00009ABC # This is 8 words from the exception 5 instruction. 
  .DB 0x0000DEF0 # This is 8 words from the exception 6 instruction. 
  .DB 0x000FFFFF # This is 8 words from the exception 7 instruction. 
 
+The actual values of the exception table entries then just depends on how big our handlers and other routines are. If we are using an assembler or compiler with symbols, we can do this:
+
+ reset:
+  LDR PC,PC+8
+ undefined:
+  LDR PC,PC+8
+ divide0:
+  LDR PC,PC+8
+ badmem:
+  LDR PC,PC+8
+ exception4:
+  LDR PC,PC+8
+ exception5:
+  LDR PC,PC+8
+ exception6:
+  LDR PC,PC+8
+ exception7:
+  LDR PC,PC+8
+ .DB reset_handler # reset_handler is a symbol which points to the start of the reset handler code
+ .DB undef_handler # likewise for the rest of the exceptions
+ .DB div0_handler
+ .DB badmem_handler
+ .DB except4_handler
+ .DB except5_handler
+ .DB except6_handler
+ .DB except7_handler
