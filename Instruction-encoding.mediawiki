@@ -1,6 +1,12 @@
 Each instruction consists of an 8-bit opcode in the upper word, and three fields D (upper middle word), A (lower middle word), and B (lower word). Sometimes fields are combined. The following describes the opcodes and fields for each instruction. The list is ordered by opcode.
 
+It is a desirement that machine language code 0x0000'0000 is a no-op.
+
 Operations needed (Italic ones aren't strictly necessary, can be added later)
+* Move 
+** Move register-register/Jump to address in register
+** Move register-constant (used in [[Lesson 1]])/Jump to absolute address (used in [[Lesson 1]])
+** ''Swap/Branch''
 * Memory
 ** Load Memory
 *** Immediate pointer
@@ -12,10 +18,6 @@ Operations needed (Italic ones aren't strictly necessary, can be added later)
 *** Register+Immediate
 *** Register+Register
 *** ''Push''
-* Move 
-** Move register-register/Jump to address in register
-** Move register-constant (used in [[Lesson 1]])/Jump to absolute address (used in [[Lesson 1]])
-** ''Swap/Branch''
 * ALU
 ** Arithmetic
 *** Add (Used in [[Lesson 1]])/Jump to relative address
@@ -32,17 +34,61 @@ Operations needed (Italic ones aren't strictly necessary, can be added later)
 * Skip next instruction (conditional on flags)
 ** Skip if register is zero (used in [[Lesson 1]])
 
+== Move Register to Register ==
+
+=== 0x00 - MOV register ===
+*Destination - destination register
+*A - Source register
+*B - ignored
+
+This copies the 32-bit value from one register to another. Since both registers are the same size, no special sign extension logic is needed. 
+
+==== Example ====
+ 0x00170300 - MOV rx17, rx03   ; Copy value from rx03 to rx00
+ 0x00FF0300 - JMP rx03         ; Jump to whatever address is in rx03
+ 0x00000000 - NOP              ; copy rx00 to rx00, this satisfies the desirement that 0x0000'0000 encodes a no-op
+
+=== 0x01 - MOV immediate ===
+*Destination - destination register
+*AB - 16-bit signed constant in twos-complement format.
+
+This sign-extends the 16 bit constant in AB to a 32-bit value and writes it in rD. Note that if rD is rxFF, this is the program counter and implements a jump. This jump can only reach the first 32kiw or last 32kiw in memory. JMP xxxx is a synonym for MOV rxFF, xxxx.
+
+==== Example ====
+ 0x01000300 - MOV rx00, 0x0300 ; Copy value 0x0300 to rx00
+ 0x0101FFFF - MOV rx01, -1     ; Sign-extend 0xFFFF to 0xFFFFFFFF (-1) and store in rx01
+ 0x01FF1234 - JMP 0x1234       ; Jump to 0x1234 by setting the PC. 
+
+=== 0x02 - SWP register ===
+* Destination - one register
+* A - other register
+* B - ignored
+
+This exchanges the values of two registers. If one of the registers is PC, then this is in effect a branch to subroutine, with the other register holding the jump target before execution and the return target after. B rxXX is synonymous with SWP rxFF, rxXX.
+
+==== Example with normal registers ====
+ 0x02010200 - SWP rx01, rx02
+
+==== Example with branch to subroutine ====
+ 0x02FFFD00 - B   rxFD
+
+=== 0x03 - reserved ===
+This opcode is reserved for some other MOV-like operation -- perhaps MOV and set flags?
+
+=== 0x04-0x07 - reserved ===
+It seems like a good idea to leave some padding here.
+
 == Memory Instructions ==
-=== 0x00 - Load (immediate) ===
+=== 0x08 - Load (immediate) ===
 *Destination - destination register number
 *AB - pointer to memory
 
 This copies the 32-bit value in memory addressed by AB into the destination register. This can only address the first 64kiw of memory.
 
 ==== Example ====
- 0x00120300 - LDR rx12, 0x0300 ; Copy memory at address 0x0300 to register rx12
+ 0x08120300 - LDR rx12, 0x0300 ; Copy memory at address 0x0300 to register rx12
 
-=== 0x01 - Load (register+immediate) ===
+=== 0x09 - Load (register+immediate) ===
 *Destination - destination register
 *A - base register
 *B - signed immediate offset
@@ -51,10 +97,10 @@ This copies the 32-bit value in memory addressed by register A plus signed byte 
 
 ==== Example ====
 *Memory address 0x0300 contains the value 0x12
- 0x00140300 - LDR rx14, 0x0300 ; Copy memory at address 0x0300 to rx14
- 0x01121413 - LDR rx12, rx14, 0x13 ; Copy memory at address 0x12+0x13=0x25 to rx12
+ 0x08140300 - LDR rx14, 0x0300 ; Copy memory at address 0x0300 to rx14
+ 0x09121413 - LDR rx12, rx14, 0x13 ; Copy memory at address 0x12+0x13=0x25 to rx12
 
-=== 0x02 - Load memory (register+register) ===
+=== 0x0A - Load memory (register+register) ===
 *Destination - destination register
 *A - base register
 *B - offset register
@@ -68,20 +114,20 @@ This copies the 32-bit value in memory addressed by register A plus register B
  0x00140300 - LDM rx13, 0x0301 ; Copy memory at address 0x0301 to rx13
  0x01121413 - LDM rx12, rx14+rx13 ; Copy memory at address 0x12+0x25=0x37 to rx12
 
-=== 0x03 - Reserved for POP ===
+=== 0x0B - Reserved for POP ===
 
 Even though I said that the bits in an opcode mean anything, I feel like reserving this so we have a clean block of 4. If this pattern is continued, it will be something like 6 bits for the operation and 2 bits for some variant of the operation
 
-=== 0x04 - Store Register (immediate) ===
+=== 0x0C - Store Register (immediate) ===
 *Destination - actually used as source register number 
 *AB - pointer to memory
 
 This copies the source register to the memory addressed by AB. This can only address the first 64kiw of memory.
 
 ==== Example ====
- 0x04120300 - STM rx12, 0x0300 ; Copy data in rx12 to memory address 0x0300
+ 0x0C120300 - STM rx12, 0x0300 ; Copy data in rx12 to memory address 0x0300
 
-=== 0x05 - Store (register+immediate) ===
+=== 0x0D - Store (register+immediate) ===
 *Destination - source register
 *A - base register
 *B - signed immediate offset
@@ -91,9 +137,9 @@ This copies the source register to memory addressed by register A plus signed by
 ==== Example ====
 *Memory address 0x0300 contains the value 0x1234
  0x00140300 - LDR rx14, 0x0300 ; Copy memory at address 0x0300 to rx14
- 0x01121413 - STR rx12, rx14+0x13 ; Copy data in rx12 to memory at address 0x1234+0x13=0x1247
+ 0x0D121413 - STR rx12, rx14+0x13 ; Copy data in rx12 to memory at address 0x1234+0x13=0x1247
 
-=== 0x06 - Store memory (register+register) ===
+=== 0x0E - Store memory (register+register) ===
 *Destination - source register
 *A - base register
 *B - offset register
@@ -105,52 +151,9 @@ This copies the 32-bit value in memory addressed by register A plus register B
 *Memory address 0x0301 contains the value 0x25
  0x00140300 - LDM rx14, 0x0300 ; Copy memory at address 0x0300 to rx14
  0x00140300 - LDM rx13, 0x0301 ; Copy memory at address 0x0301 to rx13
- 0x01121413 - STM rx12, rx14+rx13 ; Copy rx12 to memory at address 0x12+0x25=0x37
+ 0x0E121413 - STM rx12, rx14+rx13 ; Copy rx12 to memory at address 0x12+0x25=0x37
 
-=== 0x07 - Reserved for PUSH ===
-
-== Move Register to Register ==
-
-=== 0x08 - MOV immediate ===
-*Destination - destination register
-*AB - 16-bit signed constant in twos-complement format.
-
-This sign-extends the 16 bit constant in AB to a 32-bit value and writes it in rD. Note that if rD is rxFF, this is the program counter and implements a jump. This jump can only reach the first 32kiw or last 32kiw in memory. JMP xxxx is a synonym for MOV rxFF, xxxx.
-
-==== Example ====
- 0x08000300 - MOV rx00, 0x0300 ; Copy value 0x0300 to rx00
- 0x0801FFFF - MOV rx01, -1     ; Sign-extend 0xFFFF to 0xFFFFFFFF (-1) and store in rx01
- 0x08FF1234 - JMP 0x1234       ; Jump to 0x1234 by setting the PC. 
-
-=== 0x09 - MOV register ===
-*Destination - destination register
-*A - Source register
-*B - ignored
-
-This copies the 32-bit value from one register to another. Since both registers are the same size, no special sign extension logic is needed. 
-
-==== Example ====
- 0x09170300 - MOV rx17, rx03   ; Copy value from rx03 to rx00
- 0x09FF0300 - JMP rx03         ; Jump to whatever address is in rx03
-
-=== 0x0A - SWP register ===
-* Destination - one register
-* A - other register
-* B - ignored
-
-This exchanges the values of two registers. If one of the registers is PC, then this is in effect a branch to subroutine, with the other register holding the jump target before execution and the return target after. B rxXX is synonymous with SWP rxFF, rxXX.
-
-==== Example with normal registers ====
- 0x0A010200 - SWP rx01, rx02
-
-==== Example with branch to subroutine ====
-TODO
-
-=== 0x0B - reserved ===
-This opcode is reserved for some other MOV-like operation -- perhaps MOV and set flags?
-
-=== 0x0C-0x0F - reserved ===
-It seems like a good idea to leave some padding here.
+=== 0x0F - Reserved for PUSH ===
 
 == Arithmetic, Logic, and Shift ==
 These instructions are executed by the ALU, and are actually used to perform math.
@@ -174,8 +177,8 @@ This adds the first and second operands, setting flags as it goes, and writing t
 
 JMP rA,rB is equivalent to ADD rxFF, rA, rB. Most commonly, either rA or rB (rA by convention) would be rxFF.
 
-=== 0x12-0x17 - Reserved for other arithmetic operations ===
-I can imagine subtract, and perhaps a version of all these which doesn't set flags.
+=== 0x11-0x17 - Reserved for other arithmetic operations ===
+I can imagine subtract, hardware multiply and divide, and perhaps a version of all these which doesn't set flags.
 
 == Logic ==
 === 0x18 - AND ===
